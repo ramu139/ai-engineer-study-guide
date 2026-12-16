@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Engineer Visual Lab — animated workflows</title>
+<style>
+  :root {
+    --bg: #f4f1e9;
+    --panel: #fffdf8;
+    --card: #ffffff;
+    --ink: #14233a;
+    --muted: #58677a;
+    --line: #d9dee7;
+    --accent: #0f766e;
+    --accent-2: #0b5f59;
+    --accent-soft: #dff4ef;
+    --amber: #b45309;
+    --amber-soft: #fff3dc;
+    --danger: #b42318;
+    --danger-soft: #fde8e4;
+    --shadow: 0 10px 28px rgba(20, 35, 58, 0.10);
+    --radius: 16px;
+    --step-ms: 2800ms;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1520;
+      --panel: #121d2b;
+      --card: #172435;
+      --ink: #eef4fb;
+      --muted: #a8b6c8;
+      --line: #2a3b50;
+      --accent: #58d6c6;
+      --accent-2: #9cece1;
+      --accent-soft: #123a3a;
+      --amber: #f4b35c;
+      --amber-soft: #3b2a12;
+      --danger: #ff8a7a;
+      --danger-soft: #3d1d1a;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  a { color: var(--accent); }
+  .hero {
+    background:
+      radial-gradient(circle at 12% 20%, rgba(15, 118, 110, 0.20), transparent 34%),
+      radial-gradient(circle at 88% 10%, rgba(232, 163, 61, 0.22), transparent 32%),
+      var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 28px 0 34px;
+  }
+  .hero .back {
+    display: inline-block; margin-bottom: 18px; font-weight: 700;
+    text-decoration: none; font-size: 0.92rem;
+  }
+  .hero .back:hover { text-decoration: underline; }
+  .kicker {
+    margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.12em;
+    font-size: 0.74rem; font-weight: 800; color: var(--accent);
+  }
+  h1 { margin: 0 0 10px; font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.06; letter-spacing: -0.03em; }
+  .hero p { max-width: 760px; margin: 0; color: var(--muted); font-size: 1.02rem; }
+  .hero .hint { margin-top: 14px; font-size: 0.9rem; }
+  kbd {
+    background: var(--bg); border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 6px; padding: 1px 6px; font: inherit; font-size: 0.82em;
+  }
+
+  .tabbar {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding: 10px 0;
+    scrollbar-width: thin;
+  }
+  .tab {
+    flex: 0 0 auto; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); border-radius: 999px; padding: 9px 15px;
+    font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .tab:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .tab[aria-selected="true"] { color: #06201d; } }
+
+  main { padding: 26px 0 50px; }
+  .lab-panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 22px; box-shadow: var(--shadow); padding: 22px;
+  }
+  .lab-panel[hidden] { display: none; }
+  .lab-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: flex-start; gap: 18px; margin-bottom: 14px;
+  }
+  .eyebrow {
+    margin: 0 0 4px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .lab-top h2 { margin: 0 0 4px; font-size: clamp(1.35rem, 2.5vw, 1.9rem); letter-spacing: -0.015em; }
+  .lab-top .lede { margin: 0; color: var(--muted); max-width: 680px; font-size: 0.96rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 0.88rem;
+    font-weight: 700; cursor: pointer; transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  }
+  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 92px; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #06201d; } }
+  .btn:focus-visible, .tab:focus-visible, .node:focus-visible {
+    outline: 3px solid var(--amber); outline-offset: 2px;
+  }
+  .mode-group { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .mode-btn { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 700; border-radius: 9px; padding: 6px 9px; cursor: pointer; }
+  .mode-btn.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.10); }
+  .mode-btn[data-mode="bad"].active { color: var(--danger); }
+
+  .progress {
+    height: 8px; border-radius: 999px; background: var(--bg); overflow: hidden;
+    border: 1px solid var(--line); margin-bottom: 16px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), #e8a33d);
+    transition: width 0.55s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  /* Stage cards and moving packet */
+  .flow-wrap { overflow-x: auto; padding: 2px 2px 10px; }
+  .flow {
+    position: relative; display: flex; flex-wrap: wrap; gap: 14px;
+    min-height: 144px; align-items: stretch; padding: 4px 2px 8px;
+  }
+  .wires {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1; overflow: visible;
+  }
+  .wires line {
+    stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round;
+    stroke-dasharray: 7 7; animation: dash 0.9s linear infinite;
+  }
+  .flow[data-scenario="bad"] .wires line { stroke: var(--danger); }
+  .packet {
+    position: absolute; left: 0; top: 0; width: 16px; height: 16px;
+    margin: -8px 0 0 -8px; border-radius: 50%; z-index: 6; pointer-events: none;
+    background: var(--accent); border: 3px solid var(--panel);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent);
+    transition: transform 0.55s cubic-bezier(.2, .75, .2, 1), background 0.25s;
+    transform: translate(12px, 12px);
+  }
+  .flow[data-scenario="bad"] .packet { background: var(--danger); box-shadow: 0 0 0 5px color-mix(in srgb, var(--danger) 24%, transparent); }
+  .node {
+    position: relative; z-index: 2; flex: 1 1 150px; max-width: 250px;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+    padding: 13px 13px 12px; cursor: pointer; opacity: 0.58;
+    transition: opacity 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.25s, background 0.25s;
+  }
+  .node:hover { opacity: 0.85; border-color: var(--accent); }
+  .node.done { opacity: 0.86; }
+  .node.active {
+    opacity: 1; border-color: var(--accent); background: var(--panel);
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 14px 26px rgba(20, 35, 58, 0.14);
+  }
+  .node.active.branch { border-color: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 20%, transparent), 0 14px 26px rgba(20, 35, 58, 0.14); }
+  .node.active.danger-step { border-color: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent), 0 14px 26px rgba(20, 35, 58, 0.14); }
+  .node-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .node-num {
+    display: inline-grid; place-items: center; width: 24px; height: 24px; flex: 0 0 auto;
+    border-radius: 8px; background: var(--accent-soft); color: var(--accent-2);
+    font-size: 0.76rem; font-weight: 800;
+  }
+  .node.branch .node-num { background: var(--amber-soft); color: var(--amber); }
+  .node.danger-step .node-num { background: var(--danger-soft); color: var(--danger); }
+  .node-icon { font-size: 1rem; line-height: 1; }
+  .node h3 { margin: 0 0 3px; font-size: 0.94rem; line-height: 1.25; letter-spacing: -0.01em; }
+  .node p { margin: 0; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+  .node.active .node-num { animation: blink 1.1s ease-in-out infinite; }
+  .tag {
+    display: inline-block; margin-top: 8px; padding: 2px 6px; border-radius: 6px;
+    background: var(--bg); color: var(--muted); font-size: 0.67rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  .narrator {
+    margin-top: 12px; border-left: 5px solid var(--accent);
+    background: var(--bg); border-radius: 0 14px 14px 0; padding: 14px 16px;
+    min-height: 118px;
+  }
+  .lab-panel.bad-mode .narrator { border-left-color: var(--danger); }
+  .step-label {
+    display: inline-block; font-size: 0.72rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent); margin-bottom: 3px;
+  }
+  .lab-panel.bad-mode .step-label { color: var(--danger); }
+  .narrator h3 { margin: 0 0 4px; font-size: 1.08rem; }
+  .narrator p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+  .source-note { margin: 12px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .source-note a { font-weight: 700; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 16px; color: var(--muted); font-size: 0.85rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; background: var(--accent); }
+  .swatch.amber { background: var(--amber); }
+  .swatch.red { background: var(--danger); }
+
+  footer { border-top: 1px solid var(--line); padding: 22px 0 34px; color: var(--muted); font-size: 0.88rem; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 8px; }
+  footer a { font-weight: 700; }
+
+  @keyframes dash { to { stroke-dashoffset: -28; } }
+  @keyframes blink {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); }
+    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    html { scroll-behavior: auto; }
+  }
+  @media (max-width: 640px) {
+    .lab-panel { padding: 16px; border-radius: 18px; }
+    .lab-top { gap: 10px; }
+    .controls { width: 100%; }
+    .node { flex: 1 1 136px; padding: 11px; }
+    .flow { gap: 10px; }
+    .narrator { min-height: 140px; }
+  }
+  @media print {
+    .tabbar, .controls, .progress, .packet, .wires { display: none !important; }
+    .lab-panel[hidden] { display: block !important; }
+    body { background: #fff; }
+    .lab-panel { box-shadow: none; break-inside: avoid; margin-bottom: 18px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="README.md">← Back to the study guide</a>
+    <p class="kicker">Interactive companion · 5 animated flows</p>
+    <h1>See how an AI system moves.</h1>
+    <p>Press play and follow the dot. Each step highlights one part of the workflow and explains what happens there. Click any card to jump to that step.</p>
+    <p class="hint">Works offline. No install. No tracking. <kbd>Tab</kbd> moves between controls; <kbd>Enter</kbd> or <kbd>Space</kbd> activates a card.</p>
+  </div>
+</header>
+
+<div class="tabbar">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Animated workflows">
+      <button class="tab" id="tab-rag" role="tab" aria-controls="rag" aria-selected="true" data-lab="rag">1 · RAG pipeline</button>
+      <button class="tab" id="tab-gateway" role="tab" aria-controls="gateway" aria-selected="false" data-lab="gateway" tabindex="-1">2 · Gateway &amp; fallback</button>
+      <button class="tab" id="tab-agent" role="tab" aria-controls="agent" aria-selected="false" data-lab="agent" tabindex="-1">3 · Agent loop</button>
+      <button class="tab" id="tab-lifecycle" role="tab" aria-controls="lifecycle" aria-selected="false" data-lab="lifecycle" tabindex="-1">4 · LLMOps lifecycle</button>
+      <button class="tab" id="tab-canary" role="tab" aria-controls="canary" aria-selected="false" data-lab="canary" tabindex="-1">5 · Canary rollout</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ================= RAG ================= -->
+  <section class="lab-panel" id="rag" role="tabpanel" aria-labelledby="tab-rag" data-lab-panel="rag">
+    <div class="lab-top">
+      <div>
+        <p class="eyebrow">Phases 6 · 8 · 12</p>
+        <h2>RAG pipeline: from document to cited answer</h2>
+        <p class="lede">Ingestion happens offline. The query path runs on every question. The two paths meet at the index.</p>
+      </div>
+      <div class="controls">
+        <button class="btn primary" data-action="toggle" data-lab="rag">Pause</button>
+        <button class="btn" data-action="next" data-lab="rag">Next step</button>
+        <button class="btn" data-action="reset" data-lab="rag">Reset</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+    <div class="flow-wrap">
+      <div class="flow" data-flow="rag">
+        <svg class="wires" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="packet" aria-hidden="true"></div>
+
+        <article class="node" data-index="0" tabindex="0">
+          <div class="node-top"><span class="node-num">1</span><span class="node-icon" aria-hidden="true">📄</span></div>
+          <h3>Load &amp; clean</h3><p>PDF, DOCX, web pages</p><span class="tag">Ingest</span>
+        </article>
+        <article class="node" data-index="1" tabindex="0">
+          <div class="node-top"><span class="node-num">2</span><span class="node-icon" aria-hidden="true">✂️</span></div>
+          <h3>Chunk + metadata</h3><p>200–800 tokens per chunk</p><span class="tag">Ingest</span>
+        </article>
+        <article class="node" data-index="2" tabindex="0">
+          <div class="node-top"><span class="node-num">3</span><span class="node-icon" aria-hidden="true">🔢</span></div>
+          <h3>Embed chunks</h3><p>One model for docs and queries</p><span class="tag">Ingest</span>
+        </article>
+        <article class="node" data-index="3" tabindex="0">
+          <div class="node-top"><span class="node-num">4</span><span class="node-icon" aria-hidden="true">🗄️</span></div>
+          <h3>Vector + keyword index</h3><p>Metadata, tenant, BM25</p><span class="tag">Store</span>
+        </article>
+        <article class="node" data-index="4" tabindex="0">
+          <div class="node-top"><span class="node-num">5</span><span class="node-icon" aria-hidden="true">❓</span></div>
+          <h3>Embed question</h3><p>Same embedding model</p><span class="tag">Query</span>
+        </article>
+        <article class="node" data-index="5" tabindex="0">
+          <div class="node-top"><span class="node-num">6</span><span class="node-icon" aria-hidden="true">🔎</span></div>
+          <h3>Retrieve top-k</h3><p>Vector + keyword, tenant filter</p><span class="tag">Query</span>
+        </article>
+        <article class="node" data-index="6" tabindex="0">
+          <div class="node-top"><span class="node-num">7</span><span class="node-icon" aria-hidden="true">📊</span></div>
+          <h3>Rerank</h3><p>Cross-encoder scores each pair</p><span class="tag">Query</span>
+        </article>
+        <article class="node" data-index="7" tabindex="0">
+          <div class="node-top"><span class="node-num">8</span><span class="node-icon" aria-hidden="true">🧩</span></div>
+          <h3>Prompt with context</h3><p>Use only these chunks, cite them</p><span class="tag">Query</span>
+        </article>
+        <article class="node" data-index="8" tabindex="0">
+          <div class="node-top"><span class="node-num">9</span><span class="node-icon" aria-hidden="true">✅</span></div>
+          <h3>Answer + citations</h3><p>Or "I don't know"</p><span class="tag">Query</span>
+        </article>
+      </div>
+    </div>
+    <div class="narrator" aria-live="polite">
+      <span class="step-label">Step 1 of 9</span>
+      <h3>Load &amp; clean</h3>
+      <p>Ingestion starts offline. Load PDFs, documents, and web pages, then remove boilerplate and broken text.</p>
+    </div>
+    <p class="source-note">Read more: <a href="08-rag-vector-db.md">Phase 8 — RAG &amp; Vector Databases</a> · <a href="12-mlops-llmops.md#l27-data-and-vector-store-operations">Phase 12, L27 — index operations</a></p>
+  </section>
+
+  <!-- ================= GATEWAY ================= -->
+  <section class="lab-panel" id="gateway" role="tabpanel" aria-labelledby="tab-gateway" data-lab-panel="gateway" hidden>
+    <div class="lab-top">
+      <div>
+        <p class="eyebrow">Phase 7 · Phase 12</p>
+        <h2>Gateway &amp; fallback: one door, many models</h2>
+        <p class="lede">The app holds a virtual key. The gateway holds provider keys and decides where each request goes. Amber cards show the failure branches.</p>
+      </div>
+      <div class="controls">
+        <button class="btn primary" data-action="toggle" data-lab="gateway">Pause</button>
+        <button class="btn" data-action="next" data-lab="gateway">Next step</button>
+        <button class="btn" data-action="reset" data-lab="gateway">Reset</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+    <div class="flow-wrap">
+      <div class="flow" data-flow="gateway">
+        <svg class="wires" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="packet" aria-hidden="true"></div>
+
+        <article class="node" data-index="0" tabindex="0">
+          <div class="node-top"><span class="node-num">1</span><span class="node-icon" aria-hidden="true">📱</span></div>
+          <h3>App request</h3><p>Virtual key, tenant, prompt</p><span class="tag">App</span>
+        </article>
+        <article class="node" data-index="1" tabindex="0">
+          <div class="node-top"><span class="node-num">2</span><span class="node-icon" aria-hidden="true">🚪</span></div>
+          <h3>AI gateway</h3><p>Auth, budget, cache, limits</p><span class="tag">Gateway</span>
+        </article>
+        <article class="node" data-index="2" tabindex="0">
+          <div class="node-top"><span class="node-num">3</span><span class="node-icon" aria-hidden="true">🧭</span></div>
+          <h3>Router</h3><p>Classify task and difficulty</p><span class="tag">Route</span>
+        </article>
+        <article class="node" data-index="3" tabindex="0">
+          <div class="node-top"><span class="node-num">4</span><span class="node-icon" aria-hidden="true">🪶</span></div>
+          <h3>Small model</h3><p>Cheap and fast</p><span class="tag">Cascade · try 1</span>
+        </article>
+        <article class="node" data-index="4" tabindex="0">
+          <div class="node-top"><span class="node-num">5</span><span class="node-icon" aria-hidden="true">🔍</span></div>
+          <h3>Validator</h3><p>Schema + confidence check</p><span class="tag">Gate</span>
+        </article>
+        <article class="node branch" data-index="5" tabindex="0">
+          <div class="node-top"><span class="node-num">6</span><span class="node-icon" aria-hidden="true">🦾</span></div>
+          <h3>Strong model</h3><p>Escalate when validation fails</p><span class="tag">Cascade · try 2</span>
+        </article>
+        <article class="node branch" data-index="6" tabindex="0">
+          <div class="node-top"><span class="node-num">7</span><span class="node-icon" aria-hidden="true">🔁</span></div>
+          <h3>Fallback provider</h3><p>Next provider on 429 or 5xx</p><span class="tag">Reliability branch</span>
+        </article>
+        <article class="node" data-index="7" tabindex="0">
+          <div class="node-top"><span class="node-num">8</span><span class="node-icon" aria-hidden="true">📦</span></div>
+          <h3>Response + trace</h3><p>Model, tokens, latency, cost</p><span class="tag">Return</span>
+        </article>
+      </div>
+    </div>
+    <div class="narrator" aria-live="polite">
+      <span class="step-label">Step 1 of 8</span>
+      <h3>App request</h3>
+      <p>The app sends one OpenAI-compatible request with its virtual key. It never holds a provider key.</p>
+    </div>
+    <p class="source-note">Read more: <a href="07-multi-llm-orchestration.md">Phase 7 — Multi-LLM Orchestration</a> · <a href="12-mlops-llmops.md#l05-llm-and-ai-gateways">Phase 12, L05 — gateways</a></p>
+  </section>
+
+  <!-- ================= AGENT ================= -->
+  <section class="lab-panel" id="agent" role="tabpanel" aria-labelledby="tab-agent" data-lab-panel="agent" hidden>
+    <div class="lab-top">
+      <div>
+        <p class="eyebrow">Phase 9 · Phase 12</p>
+        <h2>Agent loop: plan, act, observe, stop safely</h2>
+        <p class="lede">An agent decides its next step at run time. Code enforces limits and approves risky actions.</p>
+      </div>
+      <div class="controls">
+        <button class="btn primary" data-action="toggle" data-lab="agent">Pause</button>
+        <button class="btn" data-action="next" data-lab="agent">Next step</button>
+        <button class="btn" data-action="reset" data-lab="agent">Reset</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+    <div class="flow-wrap">
+      <div class="flow" data-flow="agent">
+        <svg class="wires" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="packet" aria-hidden="true"></div>
+
+        <article class="node" data-index="0" tabindex="0">
+          <div class="node-top"><span class="node-num">1</span><span class="node-icon" aria-hidden="true">🎯</span></div>
+          <h3>Goal + budgets</h3><p>25 steps · $0.50 · 120 s</p><span class="tag">Start</span>
+        </article>
+        <article class="node" data-index="1" tabindex="0">
+          <div class="node-top"><span class="node-num">2</span><span class="node-icon" aria-hidden="true">🧠</span></div>
+          <h3>Plan</h3><p>Check order, policy, answer</p><span class="tag">Model</span>
+        </article>
+        <article class="node" data-index="2" tabindex="0">
+          <div class="node-top"><span class="node-num">3</span><span class="node-icon" aria-hidden="true">🔧</span></div>
+          <h3>search_kb tool</h3><p>Typed JSON arguments</p><span class="tag">Act</span>
+        </article>
+        <article class="node" data-index="3" tabindex="0">
+          <div class="node-top"><span class="node-num">4</span><span class="node-icon" aria-hidden="true">📥</span></div>
+          <h3>Observe result</h3><p>Tool output or error text</p><span class="tag">Loop</span>
+        </article>
+        <article class="node branch" data-index="4" tabindex="0">
+          <div class="node-top"><span class="node-num">5</span><span class="node-icon" aria-hidden="true">🛑</span></div>
+          <h3>Budget + loop check</h3><p>Same tool + args 3× → stop</p><span class="tag">Safety</span>
+        </article>
+        <article class="node danger-step" data-index="5" tabindex="0">
+          <div class="node-top"><span class="node-num">6</span><span class="node-icon" aria-hidden="true">✋</span></div>
+          <h3>Refund needs approval</h3><p>Write tool above $200</p><span class="tag">Human in the loop</span>
+        </article>
+        <article class="node" data-index="6" tabindex="0">
+          <div class="node-top"><span class="node-num">7</span><span class="node-icon" aria-hidden="true">✅</span></div>
+          <h3>Final answer</h3><p>Sources + full step trace</p><span class="tag">Finish</span>
+        </article>
+      </div>
+    </div>
+    <div class="narrator" aria-live="polite">
+      <span class="step-label">Step 1 of 7</span>
+      <h3>Goal + budgets</h3>
+      <p>The run starts with hard limits: 25 steps, $0.50, and 120 seconds. Limits are checked in code, not by the model.</p>
+    </div>
+    <p class="source-note">Read more: <a href="09-ai-agents.md">Phase 9 — AI Agents</a> · <a href="12-mlops-llmops.md#l30-agent-operations">Phase 12, L30 — agent operations</a></p>
+  </section>
+
+  <!-- ================= LIFECYCLE ================= -->
+  <section class="lab-panel" id="lifecycle" role="tabpanel" aria-labelledby="tab-lifecycle" data-lab-panel="lifecycle" hidden>
+    <div class="lab-top">
+      <div>
+        <p class="eyebrow">Phase 12 · L02</p>
+        <h2>LLMOps lifecycle: ship, learn, repeat</h2>
+        <p class="lede">Production is not the end. Observe and Improve feed new eval cases back into Evaluate. Notice the dot jumps back to step 3.</p>
+      </div>
+      <div class="controls">
+        <button class="btn primary" data-action="toggle" data-lab="lifecycle">Pause</button>
+        <button class="btn" data-action="next" data-lab="lifecycle">Next step</button>
+        <button class="btn" data-action="reset" data-lab="lifecycle">Reset</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+    <div class="flow-wrap">
+      <div class="flow" data-flow="lifecycle">
+        <svg class="wires" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="packet" aria-hidden="true"></div>
+
+        <article class="node" data-index="0" tabindex="0">
+          <div class="node-top"><span class="node-num">1</span><span class="node-icon" aria-hidden="true">📝</span></div>
+          <h3>Scope</h3><p>Task, risk, SLOs, budget</p><span class="tag">Artifact: one-page spec</span>
+        </article>
+        <article class="node" data-index="1" tabindex="0">
+          <div class="node-top"><span class="node-num">2</span><span class="node-icon" aria-hidden="true">🧪</span></div>
+          <h3>Prototype</h3><p>20–50 hand-picked examples</p><span class="tag">Artifact: prompt v1</span>
+        </article>
+        <article class="node" data-index="2" tabindex="0">
+          <div class="node-top"><span class="node-num">3</span><span class="node-icon" aria-hidden="true">⚖️</span></div>
+          <h3>Evaluate</h3><p>Golden set + safety suite</p><span class="tag">Artifact: eval report</span>
+        </article>
+        <article class="node" data-index="3" tabindex="0">
+          <div class="node-top"><span class="node-num">4</span><span class="node-icon" aria-hidden="true">🚀</span></div>
+          <h3>Release</h3><p>Gate, canary, kill switch</p><span class="tag">Artifact: release record</span>
+        </article>
+        <article class="node" data-index="4" tabindex="0">
+          <div class="node-top"><span class="node-num">5</span><span class="node-icon" aria-hidden="true">👁️</span></div>
+          <h3>Observe</h3><p>Traces, cost, quality, drift</p><span class="tag">Artifact: trace store</span>
+        </article>
+        <article class="node branch" data-index="5" tabindex="0">
+          <div class="node-top"><span class="node-num">6</span><span class="node-icon" aria-hidden="true">🔁</span></div>
+          <h3>Improve</h3><p>Fix top failure clusters</p><span class="tag">Artifact: new eval cases</span>
+        </article>
+      </div>
+    </div>
+    <div class="narrator" aria-live="polite">
+      <span class="step-label">Step 1 of 7</span>
+      <h3>Scope</h3>
+      <p>Write the task, users, risk tier, latency SLO, and cost budget. Artifact: a one-page spec.</p>
+    </div>
+    <p class="source-note">Read more: <a href="12-mlops-llmops.md#l02-the-llm-app-lifecycle">Phase 12, L02 — the LLM app lifecycle</a></p>
+  </section>
+
+  <!-- ================= CANARY ================= -->
+  <section class="lab-panel" id="canary" role="tabpanel" aria-labelledby="tab-canary" data-lab-panel="canary" hidden>
+    <div class="lab-top">
+      <div>
+        <p class="eyebrow">Phase 12 · L10</p>
+        <h2>Canary rollout: grow slowly, roll back fast</h2>
+        <p class="lede">Try a healthy release, then switch to "Bad release" to see automatic rollback at 5% traffic.</p>
+      </div>
+      <div class="controls">
+        <div class="mode-group" role="group" aria-label="Rollout scenario">
+          <button class="mode-btn active" data-mode="good" data-lab="canary">Healthy release</button>
+          <button class="mode-btn" data-mode="bad" data-lab="canary">Bad release</button>
+        </div>
+        <button class="btn primary" data-action="toggle" data-lab="canary">Pause</button>
+        <button class="btn" data-action="next" data-lab="canary">Next step</button>
+        <button class="btn" data-action="reset" data-lab="canary">Reset</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+    <div class="flow-wrap">
+      <div class="flow" data-flow="canary" data-scenario="good">
+        <svg class="wires" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"></line></svg>
+        <div class="packet" aria-hidden="true"></div>
+
+        <article class="node" data-index="0" tabindex="0">
+          <div class="node-top"><span class="node-num">1</span><span class="node-icon" aria-hidden="true">📦</span></div>
+          <h3>Candidate v2</h3><p>Passed offline evals</p><span class="tag">Ready to test</span>
+        </article>
+        <article class="node" data-index="1" tabindex="0">
+          <div class="node-top"><span class="node-num">2</span><span class="node-icon" aria-hidden="true">🕶️</span></div>
+          <h3>Shadow copy</h3><p>Live inputs, output discarded</p><span class="tag">No user impact</span>
+        </article>
+        <article class="node" data-index="2" tabindex="0">
+          <div class="node-top"><span class="node-num">3</span><span class="node-icon" aria-hidden="true">🌱</span></div>
+          <h3>Canary 5%</h3><p>Sticky by conversation ID</p><span class="tag">Real traffic</span>
+        </article>
+        <article class="node" data-index="3" tabindex="0">
+          <div class="node-top"><span class="node-num">4</span><span class="node-icon" aria-hidden="true">🩺</span></div>
+          <h3>Health gate</h3><p>Errors, p95, guardrails, cost</p><span class="tag">Hold and watch</span>
+        </article>
+        <article class="node" data-index="4" tabindex="0">
+          <div class="node-top"><span class="node-num">5</span><span class="node-icon" aria-hidden="true">📈</span></div>
+          <h3>25% traffic</h3><p>Hold and check again</p><span class="tag">Ramp</span>
+        </article>
+        <article class="node" data-index="5" tabindex="0">
+          <div class="node-top"><span class="node-num">6</span><span class="node-icon" aria-hidden="true">✅</span></div>
+          <h3>50% → 100%</h3><p>Kill switch still ready</p><span class="tag">Full rollout</span>
+        </article>
+        <article class="node danger-step" data-index="6" tabindex="0">
+          <div class="node-top"><span class="node-num">7</span><span class="node-icon" aria-hidden="true">⏪</span></div>
+          <h3>Auto-rollback v1</h3><p>Flag flips back in minutes</p><span class="tag">Failure branch</span>
+        </article>
+      </div>
+    </div>
+    <div class="narrator" aria-live="polite">
+      <span class="step-label">Step 1 of 6</span>
+      <h3>Candidate v2</h3>
+      <p>A new prompt or model version is ready. It already passed offline evals. Now it must meet real traffic.</p>
+    </div>
+    <p class="source-note">Read more: <a href="12-mlops-llmops.md#l10-canary-shadow-and-feature-flags">Phase 12, L10 — canary, shadow &amp; feature flags</a></p>
+  </section>
+
+  <div class="legend" aria-label="Colour legend">
+    <span><i class="swatch"></i> Normal step</span>
+    <span><i class="swatch amber"></i> Safety check or alternate path</span>
+    <span><i class="swatch red"></i> Human approval or rollback</span>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Related guide pages">
+      <a href="README.md">Study guide home</a>
+      <a href="06-llm-engineering.md">Phase 6 — LLM Engineering</a>
+      <a href="07-multi-llm-orchestration.md">Phase 7 — Multi-LLM Orchestration</a>
+      <a href="08-rag-vector-db.md">Phase 8 — RAG</a>
+      <a href="09-ai-agents.md">Phase 9 — Agents</a>
+      <a href="12-mlops-llmops.md">Phase 12 — LLMOps</a>
+    </nav>
+    <p>This page is a static learning aid. It runs fully offline in your browser. The dot and highlight show one possible path; real systems have branches and failures not drawn here.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const STEP_MS = 2800;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const order = ["rag", "gateway", "agent", "lifecycle", "canary"];
+
+  const labs = {
+    rag: {
+      steps: [
+        { node: 0, title: "Load & clean", text: "Ingestion starts offline. Load PDFs, documents, and web pages, then remove boilerplate and broken text." },
+        { node: 1, title: "Chunk + metadata", text: "Split clean text into 200–800 token chunks. Add source, page, section, and tenant metadata so answers can cite and filter." },
+        { node: 2, title: "Embed chunks", text: "Send chunks in batches to one embedding model. You must use the same model later to embed the question." },
+        { node: 3, title: "Vector + keyword index", text: "Store vectors and metadata in the vector DB. A BM25 keyword index sits beside it for hybrid search." },
+        { node: 4, title: "Embed the question", text: "A user asks a question. The online path starts by embedding it with the same embedding model." },
+        { node: 5, title: "Retrieve top-k", text: "Search returns top-k candidates using vector similarity and keyword scores. Filter by tenant so one customer never sees another customer's chunks." },
+        { node: 6, title: "Rerank", text: "A cross-encoder scores each question–chunk pair and reorders the candidates. Keep only the best few for the prompt." },
+        { node: 7, title: "Prompt with context", text: "Put the question and the best chunks into the prompt. Tell the model to use only this context and cite the sources." },
+        { node: 8, title: "Answer + citations", text: "The model answers with citations. If the context is weak, it must say it does not know instead of guessing." }
+      ]
+    },
+    gateway: {
+      steps: [
+        { node: 0, title: "App request", text: "The app sends one OpenAI-compatible request with its virtual key. It never holds a provider key." },
+        { node: 1, title: "AI gateway", text: "The gateway checks auth, tenant budget, rate limits, cache, and the model allow-list before any provider call." },
+        { node: 2, title: "Router", text: "The router classifies the task. Simple work goes to the small model; hard reasoning goes to a strong model." },
+        { node: 3, title: "Small model", text: "The small model answers. It is cheap and fast, so most easy traffic can stay here." },
+        { node: 4, title: "Validator: check fails", text: "The validator checks the JSON schema and confidence. In this demo the check fails, so the request escalates instead of returning a bad answer." },
+        { node: 5, title: "Strong model: escalate", text: "The strong model answers the harder request. The gateway logs which tier answered so cost and quality can be audited." },
+        { node: 6, title: "Fallback provider: outage branch", text: "This is the other branch the gateway can take. If a provider returns 429, 5xx, or times out, the gateway retries once, then fails over to another provider." },
+        { node: 7, title: "Response + trace", text: "The answer returns to the app. The trace records prompt version, answering model, tokens, latency, and cost." }
+      ]
+    },
+    agent: {
+      steps: [
+        { node: 0, title: "Goal + budgets", text: "The run starts with hard limits: 25 steps, $0.50, and 120 seconds. Limits are checked in code, not by the model." },
+        { node: 1, title: "Plan", text: "The model plans: find the order, check the refund policy, then answer. It chooses the next step at run time." },
+        { node: 2, title: "Call search_kb", text: "The model asks to call search_kb with JSON arguments. Your code validates the arguments before running the tool." },
+        { node: 3, title: "Observe result", text: "The tool result returns to the model. Errors also go back as text, so the model can retry or replan instead of stopping silently." },
+        { node: 4, title: "Budget + loop check", text: "After each step, code checks steps, dollars, and repeated calls. The same tool with the same arguments three times stops the run as a loop." },
+        { node: 5, title: "Refund needs approval", text: "A write action needs typed arguments, business-rule checks, and human approval above $200. The model never gets admin rights." },
+        { node: 6, title: "Final answer", text: "The model returns the final answer with sources and a trace of every plan step, tool call, argument, and approval." }
+      ]
+    },
+    lifecycle: {
+      steps: [
+        { node: 0, title: "Scope", text: "Write the task, users, risk tier, latency SLO, and cost budget. Artifact: a one-page spec." },
+        { node: 1, title: "Prototype", text: "Make the prompt, model, and retrieval work on 20–50 hand-picked examples. Artifact: prompt v1 and model choice." },
+        { node: 2, title: "Evaluate", text: "Run the golden set and safety suite. Gate on thresholds and on the delta versus production. Artifact: an eval report linked to versions." },
+        { node: 3, title: "Release", text: "Ship through the gate with a canary and a kill switch. Artifact: release record and flag state." },
+        { node: 4, title: "Observe", text: "Every request has a trace, latency, cost, and sampled quality score. Failing traces are collected for review." },
+        { node: 5, title: "Improve", text: "Cluster top failures and fix prompts, data, or tools. Add new failing examples to the eval set." },
+        { node: 2, title: "Back to Evaluate", text: "Improve feeds back into Evaluate. New cases must pass the gate before the next release. The loop is the point." }
+      ]
+    },
+    canary: {
+      scenarios: {
+        good: [
+          { node: 0, title: "Candidate v2", text: "A new prompt or model version is ready. It already passed offline evals. Now it must meet real traffic." },
+          { node: 1, title: "Shadow copy", text: "Copy 1–10% of live requests to the candidate, discard its output, and compare offline. Stub write tools so shadow traffic causes no side effects." },
+          { node: 2, title: "Canary 5%", text: "Five percent of conversations use the candidate. Sticky bucketing keeps one chat on one version so a conversation never switches mid-thread." },
+          { node: 3, title: "Health gate", text: "Watch error rate, p95, guardrail triggers, thumbs-down rate, and cost per request. They stay within limits, so the ramp continues." },
+          { node: 4, title: "25% traffic", text: "Traffic rises to 25%. Hold again and compare with the stable version. Quality signals can lag behind error rate." },
+          { node: 5, title: "50% to 100%", text: "Traffic rises to 50%, then 100%. The kill switch and old version stay ready until the release is proven." }
+        ],
+        bad: [
+          { node: 0, title: "Candidate v2", text: "A new prompt or model version is ready. Offline evals passed, but real traffic can contain patterns the eval set missed." },
+          { node: 1, title: "Shadow copy", text: "The shadow run looks fine, so the team starts a small canary. Shadow cannot catch every issue with side effects or real load." },
+          { node: 2, title: "Canary 5%", text: "Five percent of conversations move to the candidate. The blast radius is capped at this small share." },
+          { node: 3, title: "Health gate fails", text: "JSON errors jump above 2% and p95 crosses the limit. The controller stops the ramp immediately." },
+          { node: 6, title: "Auto-rollback", text: "Traffic moves back to v1 in minutes by flipping the flag, not by deploying code. The failing traces become new eval cases." }
+        ]
+      }
+    }
+  };
+
+  const states = {};
+  const timers = {};
+
+  function stateFor(id) {
+    if (!states[id]) states[id] = { index: 0, playing: !reduceMotion, scenario: "good" };
+    return states[id];
+  }
+  function stepsFor(id) {
+    const lab = labs[id];
+    const st = stateFor(id);
+    return lab.scenarios ? lab.scenarios[st.scenario] : lab.steps;
+  }
+  function panelFor(id) { return document.querySelector('[data-lab-panel="' + id + '"]'); }
+  function flowFor(id) { return panelFor(id).querySelector(".flow"); }
+  function nodesFor(id) { return Array.prototype.slice.call(flowFor(id).querySelectorAll(".node")); }
+
+  function setPlaying(id, playing) {
+    const st = stateFor(id);
+    st.playing = playing;
+    const btn = panelFor(id).querySelector('[data-action="toggle"]');
+    if (btn) btn.textContent = playing ? "Pause" : "Play";
+    clearInterval(timers[id]);
+    timers[id] = null;
+    if (playing) {
+      timers[id] = setInterval(function () {
+        const steps = stepsFor(id);
+        st.index = (st.index + 1) % steps.length;
+        render(id);
+      }, STEP_MS);
+    }
+  }
+
+  function updatePacket(id) {
+    const panel = panelFor(id);
+    const flow = flowFor(id);
+    const st = stateFor(id);
+    const steps = stepsFor(id);
+    const step = steps[st.index];
+    const nodes = nodesFor(id);
+    const node = nodes.find(function (n) { return Number(n.dataset.index) === step.node; });
+    const packet = flow.querySelector(".packet");
+    const line = flow.querySelector(".wires line");
+    if (!node || !packet) return;
+
+    const cx = node.offsetLeft + node.offsetWidth / 2;
+    const topY = node.offsetTop; // sit the dot on the top edge so it never covers card text
+    packet.style.transform = "translate(" + cx + "px," + topY + "px)";
+
+    if (line) {
+      const prevStep = steps[(st.index - 1 + steps.length) % steps.length];
+      const prevNode = nodes.find(function (n) { return Number(n.dataset.index) === prevStep.node; });
+      const prevIdx = prevNode ? Number(prevNode.dataset.index) : null;
+      const activeIdx = Number(node.dataset.index);
+      // Draw a wire only for a direct neighbour step. Hide it on first load and on loop jumps.
+      const adjacent = prevNode && prevNode !== node && st.index > 0 && Math.abs(activeIdx - prevIdx) === 1;
+      if (adjacent) {
+        const px = prevNode.offsetLeft + prevNode.offsetWidth / 2;
+        const py = prevNode.offsetTop;
+        line.setAttribute("x1", px);
+        line.setAttribute("y1", py);
+        line.setAttribute("x2", cx);
+        line.setAttribute("y2", topY);
+        line.style.opacity = "1";
+      } else {
+        line.style.opacity = "0";
+      }
+    }
+  }
+
+  function render(id) {
+    const panel = panelFor(id);
+    const flow = flowFor(id);
+    const st = stateFor(id);
+    const steps = stepsFor(id);
+    if (!panel || !steps.length) return;
+
+    const step = steps[st.index];
+    const nodes = nodesFor(id);
+    const activeNodeIndex = step.node;
+
+    // Mark nodes before/after the active one in this scenario.
+    const visited = {};
+    for (let i = 0; i <= st.index; i++) visited[steps[i].node] = true;
+    nodes.forEach(function (node) {
+      const idx = Number(node.dataset.index);
+      node.classList.toggle("active", idx === activeNodeIndex);
+      node.classList.toggle("done", visited[idx] && idx !== activeNodeIndex);
+      node.setAttribute("aria-current", idx === activeNodeIndex ? "step" : "false");
+    });
+
+    const label = panel.querySelector(".step-label");
+    const title = panel.querySelector(".narrator h3");
+    const text = panel.querySelector(".narrator p");
+    if (label) label.textContent = "Step " + (st.index + 1) + " of " + steps.length;
+    if (title) title.textContent = step.title;
+    if (text) text.textContent = step.text;
+
+    const fill = panel.querySelector(".progress-fill");
+    if (fill) fill.style.width = ((st.index + 1) / steps.length * 100) + "%";
+
+    panel.classList.toggle("bad-mode", id === "canary" && st.scenario === "bad");
+    if (id === "canary") {
+      flow.dataset.scenario = st.scenario;
+      panel.querySelectorAll(".mode-btn").forEach(function (b) {
+        const on = b.dataset.mode === st.scenario;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    updatePacket(id);
+  }
+
+  function stopOthers(exceptId) {
+    order.forEach(function (id) {
+      if (id === exceptId) return;
+      const st = stateFor(id);
+      if (st.playing) setPlaying(id, false);
+    });
+  }
+
+  function activate(id, updateHash) {
+    if (!labs[id]) return;
+    stopOthers(id);
+    order.forEach(function (labId) {
+      const tab = document.getElementById("tab-" + labId);
+      const panel = panelFor(labId);
+      const on = labId === id;
+      if (tab) {
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+      }
+      if (panel) panel.hidden = !on;
+    });
+    const activeTab = document.getElementById("tab-" + id);
+    if (activeTab && activeTab.scrollIntoView) {
+      activeTab.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+    stateFor(id);
+    render(id);
+    if (stateFor(id).playing) setPlaying(id, true); else setPlaying(id, false);
+    if (updateHash && history.replaceState) {
+      history.replaceState(null, "", "#" + id);
+    }
+    window.setTimeout(function () { updatePacket(id); }, 60);
+  }
+
+  // Tabs: click and arrow-key navigation.
+  const tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  tabButtons.forEach(function (tab) {
+    tab.addEventListener("click", function () { activate(tab.dataset.lab, true); });
+  });
+  document.querySelector(".tabs").addEventListener("keydown", function (e) {
+    const current = tabButtons.findIndex(function (t) { return t.getAttribute("aria-selected") === "true"; });
+    if (current < 0) return;
+    let next = current;
+    if (e.key === "ArrowRight") next = (current + 1) % tabButtons.length;
+    if (e.key === "ArrowLeft") next = (current - 1 + tabButtons.length) % tabButtons.length;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = tabButtons.length - 1;
+    if (next !== current) {
+      e.preventDefault();
+      tabButtons[next].focus();
+      activate(tabButtons[next].dataset.lab, true);
+    }
+  });
+
+  // Controls inside each panel.
+  document.querySelectorAll("[data-action]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const id = btn.dataset.lab;
+      const action = btn.dataset.action;
+      const st = stateFor(id);
+      const steps = stepsFor(id);
+
+      if (action === "toggle") {
+        if (st.playing) {
+          setPlaying(id, false);
+        } else {
+          activate(id, false);
+          setPlaying(id, true);
+        }
+      } else if (action === "next") {
+        setPlaying(id, false);
+        st.index = (st.index + 1) % steps.length;
+        render(id);
+      } else if (action === "reset") {
+        setPlaying(id, false);
+        st.index = 0;
+        render(id);
+      }
+    });
+  });
+
+  // Click or keyboard-activate a stage card.
+  order.forEach(function (id) {
+    nodesFor(id).forEach(function (node) {
+      const idx = Number(node.dataset.index);
+      node.setAttribute("role", "button");
+      node.setAttribute("aria-label", "Jump to step: " + (node.querySelector("h3") ? node.querySelector("h3").textContent : "stage"));
+      function choose() {
+        const st = stateFor(id);
+        const steps = stepsFor(id);
+        const stepIndex = steps.findIndex(function (s) { return s.node === idx; });
+        if (stepIndex < 0) return;
+        setPlaying(id, false);
+        st.index = stepIndex;
+        render(id);
+      }
+      node.addEventListener("click", choose);
+      node.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); }
+      });
+    });
+  });
+
+  // Canary scenario switch.
+  document.querySelectorAll(".mode-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const id = btn.dataset.lab;
+      const st = stateFor(id);
+      st.scenario = btn.dataset.mode;
+      st.index = 0;
+      setPlaying(id, false);
+      if (reduceMotion) setPlaying(id, false);
+      render(id);
+    });
+  });
+
+  // Pause playback when the tab is hidden, and redraw on resize.
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      order.forEach(function (id) { if (stateFor(id).playing) setPlaying(id, false); });
+    }
+  });
+  let resizeTimer = null;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      const active = panelForFromHash();
+      updatePacket(active);
+    }, 120);
+  });
+
+  function panelForFromHash() {
+    const id = (location.hash || "").replace("#", "");
+    return labs[id] ? id : "rag";
+  }
+
+  window.addEventListener("hashchange", function () {
+    const id = panelForFromHash();
+    activate(id, false);
+  });
+
+  // Start on the tab named in the hash, or RAG.
+  activate(panelForFromHash(), false);
+})();
+</script>
+</body>
+</html>
