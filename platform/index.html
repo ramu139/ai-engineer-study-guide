@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Engineer Learning Platform — Study Guide OS</title>
+  <meta name="description" content="Interactive AI Engineer Roadmap 2026 learning platform with 19 phases, 72 diagrams, 54 projects, 165 SM-2 flashcards, 120 self-check questions, 8-week FDE tracker, Visual Lab, and AI Tutor.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Platform navigation">
+      <div class="sidebar-head">
+        <button type="button" class="brand" data-nav="dashboard" aria-label="AI Engineer Studio Home">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <span class="brand-text">
+            <strong>AI Engineer OS</strong>
+            <small>2026 Roadmap</small>
+          </span>
+        </button>
+        <button type="button" class="icon-btn mobile-only" id="close-sidebar-btn" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <div class="sidebar-progress-card">
+        <div class="sidebar-progress-top">
+          <span>Overall mastery</span>
+          <strong id="sidebar-mastery-pct">0%</strong>
+        </div>
+        <progress id="sidebar-mastery-bar" class="pbar" value="0" max="100" aria-label="Overall roadmap mastery"></progress>
+        <div class="sidebar-progress-meta">
+          <span id="sidebar-phases-meta">0/19 phases</span>
+          <span id="sidebar-streak-meta">0d streak</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary views">
+        <div class="nav-group-label">Workspace</div>
+        <button type="button" class="nav-item active" data-nav="dashboard">
+          <span class="nav-icon" aria-hidden="true">◈</span><span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="sprint">
+          <span class="nav-icon" aria-hidden="true">◷</span><span>8-Week FDE Sprint</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="projects">
+          <span class="nav-icon" aria-hidden="true">◫</span><span>Projects Lab</span>
+          <span class="nav-badge" id="badge-projects">54</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="flashcards">
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Flashcards</span>
+          <span class="nav-badge accent" id="badge-cards">165</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="quiz">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>Quiz Arena</span>
+          <span class="nav-badge" id="badge-quiz">120</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="lab">
+          <span class="nav-icon" aria-hidden="true">▶</span><span>Visual Lab</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="resources">
+          <span class="nav-icon" aria-hidden="true">◎</span><span>Resources & Map</span>
+        </button>
+
+        <div class="nav-group-label row">
+          <span>Curriculum</span>
+          <span id="sidebar-track-pill" class="mini-pill">All</span>
+        </div>
+        <div class="phase-nav-list" id="phase-nav-list"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="ghost-btn full" id="open-settings-btn">⚙ Settings & Backup</button>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+          <nav class="breadcrumb" aria-label="Breadcrumb" id="breadcrumb">Dashboard</nav>
+        </div>
+
+        <search class="topbar-search" aria-label="Global search">
+          <button type="button" class="search-trigger" id="open-search-btn" aria-label="Open quick search">
+            <span aria-hidden="true">⌕</span>
+            <span>Search topics, LLMOps, projects…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        </search>
+
+        <div class="topbar-right">
+          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle color theme" title="Toggle theme">◐</button>
+          <button type="button" class="btn btn-accent" id="toggle-tutor-btn" aria-expanded="false">
+            <span aria-hidden="true">✦</span>
+            <span>AI Tutor</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="workspace" tabindex="-1">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+
+    <!-- Slide-in AI Tutor Drawer -->
+    <aside class="tutor-panel" id="tutor-panel" aria-label="AI Learning Tutor" hidden>
+      <div class="tutor-head">
+        <div>
+          <div class="eyebrow" id="tutor-mode-badge">Offline Coach</div>
+          <h2>AI Study Tutor</h2>
+        </div>
+        <div class="tutor-head-actions">
+          <button type="button" class="icon-btn" id="tutor-settings-btn" title="Configure AI provider" aria-label="Configure AI provider">⚙</button>
+          <button type="button" class="icon-btn" id="tutor-clear-btn" title="Clear chat" aria-label="Clear chat">⌫</button>
+          <button type="button" class="icon-btn" id="close-tutor-btn" title="Close AI Tutor" aria-label="Close AI Tutor">✕</button>
+        </div>
+      </div>
+
+      <div class="tutor-context-bar" id="tutor-context-bar">
+        <span>Context:</span>
+        <strong id="tutor-context-label">Full Roadmap</strong>
+      </div>
+
+      <div class="tutor-prompts" id="tutor-prompts" aria-label="Quick tutor prompts">
+        <button type="button" class="chip" data-tutor-prompt="Explain this phase simply with a real-world analogy.">Explain simply</button>
+        <button type="button" class="chip" data-tutor-prompt="Quiz me on this phase with 3 progressively harder interview questions.">Quiz me</button>
+        <button type="button" class="chip" data-tutor-prompt="How would an FDE explain the business value and risks of this phase to a customer?">FDE lens</button>
+        <button type="button" class="chip" data-tutor-prompt="What are the top mistakes engineers make here and how do I avoid them?">Common pitfalls</button>
+        <button type="button" class="chip" data-tutor-prompt="Give me a concrete weekend plan to ship the Medium project in this phase.">Project plan</button>
+      </div>
+
+      <div class="tutor-messages" id="tutor-messages" role="log" aria-live="polite"></div>
+
+      <form class="tutor-form" id="tutor-form">
+        <label for="tutor-input" class="sr-only">Ask the AI Tutor</label>
+        <textarea id="tutor-input" rows="2" placeholder="Ask about any concept, paste your answer to get graded, or ask for examples…"></textarea>
+        <div class="tutor-form-bottom">
+          <span class="muted tiny" id="tutor-hint">Enter to send · Shift+Enter newline</span>
+          <button type="submit" class="btn btn-accent sm" id="tutor-send-btn">Send</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Quick Search Dialog -->
+  <dialog id="search-dialog" class="modal search-modal" closedby="any" aria-label="Search curriculum">
+    <div class="modal-head search-head">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" id="search-input" placeholder="Search 19 phases, 126 topics, 31 LLMOps, 54 projects, 165 cards…" autocomplete="off">
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close search">Esc</button></form>
+    </div>
+    <div class="search-filters" id="search-filters">
+      <button type="button" class="chip active" data-sfilter="all">All</button>
+      <button type="button" class="chip" data-sfilter="phase">Phases</button>
+      <button type="button" class="chip" data-sfilter="topic">Topics & LLMOps</button>
+      <button type="button" class="chip" data-sfilter="project">Projects</button>
+      <button type="button" class="chip" data-sfilter="card">Flashcards</button>
+      <button type="button" class="chip" data-sfilter="question">Quiz</button>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </dialog>
+
+  <!-- Project Detail Dialog -->
+  <dialog id="project-dialog" class="modal" closedby="any" aria-labelledby="proj-dialog-title">
+    <form id="project-form" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <div>
+          <span id="proj-dialog-level" class="level-badge">Easy</span>
+          <h2 id="proj-dialog-title">Project Title</h2>
+        </div>
+        <button type="button" class="icon-btn" id="close-project-dialog" aria-label="Close project details">✕</button>
+      </div>
+      <p id="proj-dialog-desc" class="muted"></p>
+      <div class="form-row">
+        <label for="proj-status">Status</label>
+        <select id="proj-status">
+          <option value="todo">To do</option>
+          <option value="progress">In progress</option>
+          <option value="done">Shipped</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="proj-repo">Repo / Demo URL</label>
+        <input type="url" id="proj-repo" placeholder="https://github.com/your-username/your-platform">
+      </div>
+      <div class="form-row">
+        <label for="proj-problem">1. Customer / User problem</label>
+        <textarea id="proj-problem" rows="2" placeholder="What real problem does this project solve?"></textarea>
+      </div>
+      <div class="form-row">
+        <label for="proj-result">2. Measured result</label>
+        <textarea id="proj-result" rows="2" placeholder="Eval score, latency, cost per request, accuracy, tests passing…"></textarea>
+      </div>
+      <div class="form-row">
+        <label for="proj-next">3. What I would change next</label>
+        <textarea id="proj-next" rows="2" placeholder="Next bottleneck, refactor, or production safeguard…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="proj-jump-phase">Open Phase</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn" id="proj-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-accent" id="proj-save-btn">Save Log</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Settings & AI Provider Dialog -->
+  <dialog id="settings-dialog" class="modal" closedby="any" aria-labelledby="settings-title">
+    <div class="modal-body">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Preferences</div>
+          <h2 id="settings-title">Settings, AI Provider & Backup</h2>
+        </div>
+        <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close settings">✕</button></form>
+      </div>
+
+      <section class="settings-section">
+        <h3>AI Tutor Provider</h3>
+        <p class="muted tiny">
+          Keys entered here stay only in your browser's local storage. For maximum security (Phase 6.5!),
+          run <code>python start_platform.py</code> with <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in <code>.env</code> and select <strong>Local Server Proxy</strong>.
+        </p>
+        <div class="form-row">
+          <label for="cfg-provider">Provider Mode</label>
+          <select id="cfg-provider">
+            <option value="offline">Offline Study Coach (Zero config, instant)</option>
+            <option value="proxy">Local Server Proxy (/api/chat via start_platform.py)</option>
+            <option value="gemini">Google Gemini API (BYOK)</option>
+            <option value="openai">OpenAI-Compatible API (OpenAI / Groq / Ollama)</option>
+          </select>
+        </div>
+        <div id="cfg-remote-fields" hidden>
+          <div class="form-row">
+            <label for="cfg-baseurl">Base URL (OpenAI-compatible only)</label>
+            <input type="url" id="cfg-baseurl" placeholder="https://api.openai.com/v1 or http://localhost:11434/v1">
+          </div>
+          <div class="form-row">
+            <label for="cfg-model">Model</label>
+            <input type="text" id="cfg-model" placeholder="gemini-2.5-flash or gpt-4o-mini">
+          </div>
+          <div class="form-row">
+            <label for="cfg-apikey">API Key (leave blank for local Ollama / Proxy)</label>
+            <input type="password" id="cfg-apikey" autocomplete="new-password" placeholder="Paste your API key">
+          </div>
+        </div>
+        <div class="inline-actions">
+          <button type="button" class="btn btn-accent sm" id="save-ai-cfg-btn">Save AI Settings</button>
+          <button type="button" class="btn sm" id="test-ai-cfg-btn">Test Connection</button>
+          <span id="ai-cfg-status" class="muted tiny" role="status"></span>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Appearance</h3>
+        <div class="segmented" id="theme-segmented" role="group" aria-label="Color theme">
+          <button type="button" data-theme="system">System</button>
+          <button type="button" data-theme="light">Light</button>
+          <button type="button" data-theme="dark">Dark</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Progress & Notes Backup</h3>
+        <p class="muted tiny">All mastery progress, SM-2 flashcard schedules, quiz answers, project logs, and notes are stored locally in your browser.</p>
+        <div class="inline-actions">
+          <button type="button" class="btn sm" id="export-progress-btn">Export JSON Backup</button>
+          <label class="btn sm file-label">
+            Import JSON
+            <input type="file" id="import-progress-input" accept="application/json" hidden>
+          </label>
+          <button type="button" class="btn btn-danger sm" id="reset-progress-btn">Reset All Data</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Keyboard Shortcuts</h3>
+        <ul class="shortcut-grid">
+          <li><kbd>Ctrl K</kbd> Quick Search</li>
+          <li><kbd>T</kbd> Toggle AI Tutor</li>
+          <li><kbd>Space</kbd> Flip Flashcard</li>
+          <li><kbd>1–4</kbd> Rate Card (SM-2)</li>
+          <li><kbd>[</kbd> / <kbd>]</kbd> Prev / Next Phase</li>
+          <li><kbd>Esc</kbd> Close Modal / Drawer</li>
+        </ul>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast-host" id="toast-host" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="markdown.js"></script>
+  <script src="ai-tutor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

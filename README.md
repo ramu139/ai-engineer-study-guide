@@ -2,8 +2,30 @@
 
 A complete, beginner-friendly guide to the **AI Engineer Roadmap 2026**. It includes every roadmap topic, a 2-month FDE + AI Engineer plan, all 31 LLMOps production topics, workflow diagrams, and an animated Visual Lab.
 
+## Launch the Interactive Learning Platform (AI Engineer OS)
+
+Turn the entire study guide into an interactive learning platform with **progress tracking, 165 SM-2 flashcards, 54 project logs, 120 self-check quizzes, an 8-week FDE sprint tracker, full-text search (`Ctrl+K`), embedded Visual Lab, and a grounded AI Study Tutor**.
+
+```bash
+python start_platform.py
+```
+
+Open `http://127.0.0.1:8080/platform/` (or double-click `platform/index.html` for instant zero-server offline use).
+
+To enable live AI tutoring without putting keys in your browser (Phase 6.5 best practice):
+1. Copy `.env.example` to `.env`.
+2. Set `GEMINI_API_KEY` or `OPENAI_API_KEY` (or `AI_BASE_URL` for local Ollama).
+3. Restart `python start_platform.py` and pick **Local Server Proxy** inside **⚙ Settings**.
+
+When you edit any Markdown file in `study-guide/`, rebuild the platform bundle with:
+
+```bash
+python platform/build_data.py
+```
+
 ## Start here
 
+- **[Interactive Learning Platform](platform/index.html)** — dashboard, reader, SM-2 flashcards, quiz arena, project tracker, 8-week sprint, and AI Tutor.
 - **[Study guide index](study-guide/README.md)** — start with Phase 0, or follow a learning path.
 - **[Animated Visual Lab](study-guide/visual-lab.html)** — five playable workflows: RAG, gateway, agent, LLMOps lifecycle, and canary rollout.
 - **[Topic coverage map](study-guide/topic-coverage.md)** — see where every roadmap topic and LLMOps topic is covered.
